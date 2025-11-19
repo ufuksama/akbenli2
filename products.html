@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - TeknoMak Industrial Equipment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Sans+Pro:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-charcoal: #2C3E50;
+            --steel-blue: #34495E;
+            --industrial-orange: #E67E22;
+            --clean-white: #FFFFFF;
+            --success-green: #27AE60;
+            --warning-amber: #F39C12;
+            --error-red: #E74C3C;
+            --light-gray: #ECF0F1;
+        }
+        
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            color: var(--steel-blue);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .font-display { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(44, 62, 80, 0.15);
+        }
+        
+        .cart-badge {
+            background: var(--industrial-orange);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--industrial-orange);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--industrial-orange);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .filter-active {
+            background: var(--industrial-orange);
+            color: white;
+        }
+        
+        .bid-status-winning {
+            background: var(--success-green);
+        }
+        
+        .bid-status-losing {
+            background: var(--error-red);
+        }
+        
+        .bid-status-pending {
+            background: var(--warning-amber);
+        }
+        
+        .sidebar-cart {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-cart.open {
+            transform: translateX(0);
+        }
+        
+        .overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .price-range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: var(--light-gray);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .price-range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--industrial-orange);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .price-range-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--industrial-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-deep-charcoal">TeknoMak</h1>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link font-medium">Home</a>
+                    <a href="products.html" class="nav-link font-medium text-industrial-orange">Products</a>
+                    <a href="about.html" class="nav-link font-medium">About</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2 text-steel-blue hover:text-industrial-orange transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                    <button class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-16 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="font-display text-4xl font-bold text-deep-charcoal mb-4">Industrial Equipment Catalog</h1>
+                <p class="text-xl text-steel-blue">Browse our comprehensive selection of premium industrial machinery</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:w-1/4">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                        <h3 class="font-display text-xl font-semibold text-deep-charcoal mb-6">Filters</h3>
+                        
+                        <!-- Search -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-steel-blue mb-2">Search Products</label>
+                            <input type="text" id="search-input" placeholder="Search by name or specifications..." 
+                                   class="w-full px-4 py-2 border border-light-gray rounded-lg focus:ring-2 focus:ring-industrial-orange focus:border-transparent">
+                        </div>
+
+                        <!-- Categories -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-steel-blue mb-3">Categories</label>
+                            <div class="space-y-2">
+                                <button class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-light-gray transition-colors" data-category="all">
+                                    All Equipment
+                                </button>
+                                <button class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-light-gray transition-colors" data-category="cnc">
+                                    CNC Machinery
+                                </button>
+                                <button class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-light-gray transition-colors" data-category="robotics">
+                                    Robotics & Automation
+                                </button>
+                                <button class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-light-gray transition-colors" data-category="metalwork">
+                                    Metal Working
+                                </button>
+                                <button class="filter-btn w-full text-left px-3 py-2 rounded-lg hover:bg-light-gray transition-colors" data-category="packaging">
+                                    Packaging Systems
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-steel-blue mb-3">Price Range</label>
+                            <div class="px-2">
+                                <input type="range" id="price-range" min="0" max="500000" value="500000" 
+                                       class="price-range-slider w-full mb-2">
+                                <div class="flex justify-between text-sm text-steel-blue">
+                                    <span>$0</span>
+                                    <span id="price-display" class="font-mono">$500,000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sort Options -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-steel-blue mb-2">Sort By</label>
+                            <select id="sort-select" class="w-full px-4 py-2 border border-light-gray rounded-lg focus:ring-2 focus:ring-industrial-orange focus:border-transparent">
+                                <option value="name">Name A-Z</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="bids">Most Bids</option>
+                                <option value="time">Time Remaining</option>
+                            </select>
+                        </div>
+
+                        <button id="clear-filters" class="w-full bg-steel-blue hover:bg-deep-charcoal text-white py-2 px-4 rounded-lg font-semibold transition-colors">
+                            Clear All Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="lg:w-3/4">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="text-steel-blue">
+                            Showing <span id="product-count">12</span> products
+                        </div>
+                        <button id="toggle-cart" class="lg:hidden bg-industrial-orange hover:bg-warning-amber text-white px-4 py-2 rounded-lg font-semibold transition-colors">
+                            View Cart (<span id="mobile-cart-count">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <!-- Products will be dynamically loaded here -->
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="text-center mt-12">
+                        <button id="load-more" class="bg-steel-blue hover:bg-deep-charcoal text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                            Load More Products
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-overlay" class="overlay fixed inset-0 bg-black/50 z-40"></div>
+    <div id="cart-sidebar" class="sidebar-cart fixed right-0 top-0 h-full w-96 bg-white shadow-2xl z-50 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display text-2xl font-bold text-deep-charcoal">Your Bidding Cart</h3>
+                <button id="close-cart" class="text-steel-blue hover:text-deep-charcoal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Cart items will be dynamically loaded here -->
+            </div>
+            
+            <div class="border-t pt-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-semibold text-deep-charcoal">Total Estimated Value:</span>
+                    <span id="cart-total" class="font-mono text-xl font-bold text-industrial-orange">$0</span>
+                </div>
+                <button id="submit-all-bids" class="w-full bg-industrial-orange hover:bg-warning-amber text-white py-3 px-4 rounded-lg font-semibold transition-colors">
+                    Submit All Bids
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bid Modal -->
+    <div id="bid-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 transform scale-95 opacity-0 transition-all duration-300">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display text-2xl font-bold text-deep-charcoal">Place Your Bid</h3>
+                <button id="close-modal" class="text-steel-blue hover:text-deep-charcoal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-content">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

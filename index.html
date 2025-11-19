@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeknoMak - Industrial Equipment Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Sans+Pro:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-charcoal: #2C3E50;
+            --steel-blue: #34495E;
+            --industrial-orange: #E67E22;
+            --clean-white: #FFFFFF;
+            --success-green: #27AE60;
+            --warning-amber: #F39C12;
+            --error-red: #E74C3C;
+            --light-gray: #ECF0F1;
+        }
+        
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            color: var(--steel-blue);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .font-display { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(44, 62, 80, 0.7), rgba(52, 73, 94, 0.7)), url('resources/hero-main.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(44, 62, 80, 0.15);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--industrial-orange), var(--warning-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .bid-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .cart-badge {
+            background: var(--industrial-orange);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--industrial-orange);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--industrial-orange);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-deep-charcoal">TeknoMak</h1>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link font-medium">Home</a>
+                    <a href="products.html" class="nav-link font-medium">Products</a>
+                    <a href="about.html" class="nav-link font-medium">About</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2 text-steel-blue hover:text-industrial-orange transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                    <button class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-deep-charcoal/20 to-steel-blue/20"></div>
+        <div class="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
+            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 floating">
+                Industrial Excellence
+                <span class="gradient-text block">Redefined</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90 max-w-2xl mx-auto">
+                Premium industrial equipment solutions with innovative bidding system. 
+                Quality machinery, competitive prices, trusted by industry leaders worldwide.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="products.html" class="bg-industrial-orange hover:bg-warning-amber text-white px-8 py-4 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                    Browse Equipment
+                </a>
+                <button id="quick-bid-btn" class="border-2 border-white text-white hover:bg-white hover:text-deep-charcoal px-8 py-4 rounded-lg font-semibold transition-all duration-300">
+                    Quick Bid
+                </button>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white opacity-70">
+            <div class="animate-bounce">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Company Introduction -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-reveal">
+                    <h2 class="font-display text-4xl font-bold text-deep-charcoal mb-6">
+                        Leading Industrial Solutions Provider
+                    </h2>
+                    <p class="text-lg text-steel-blue mb-6 leading-relaxed">
+                        For over two decades, TeknoMak has been at the forefront of industrial equipment innovation, 
+                        providing cutting-edge machinery solutions to manufacturing companies worldwide. Our commitment 
+                        to quality, reliability, and technological advancement has made us the preferred partner for 
+                        industry leaders across diverse sectors.
+                    </p>
+                    <p class="text-lg text-steel-blue mb-8 leading-relaxed">
+                        From precision CNC machines to advanced robotics systems, our comprehensive product portfolio 
+                        addresses the evolving needs of modern manufacturing. We understand that every operation is 
+                        unique, which is why we offer personalized consultation and customized solutions tailored to 
+                        your specific production requirements.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-industrial-orange mb-2" data-count="2500">0</div>
+                            <div class="text-steel-blue">Happy Clients</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-industrial-orange mb-2" data-count="850">0</div>
+                            <div class="text-steel-blue">Projects Completed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="bg-gradient-to-br from-light-gray to-white p-8 rounded-2xl shadow-lg">
+                        <h3 class="font-display text-2xl font-semibold text-deep-charcoal mb-6">Why Choose TeknoMak?</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center">
+                                <div class="w-6 h-6 bg-success-green rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-steel-blue">25+ years of industry experience</span>
+                            </li>
+                            <li class="flex items-center">
+                                <div class="w-6 h-6 bg-success-green rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-steel-blue">Certified quality assurance</span>
+                            </li>
+                            <li class="flex items-center">
+                                <div class="w-6 h-6 bg-success-green rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-steel-blue">Global service network</span>
+                            </li>
+                            <li class="flex items-center">
+                                <div class="w-6 h-6 bg-success-green rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-steel-blue">24/7 technical support</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Carousel -->
+    <section class="py-20 bg-gradient-to-br from-light-gray to-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 scroll-reveal">
+                <h2 class="font-display text-4xl font-bold text-deep-charcoal mb-4">Featured Equipment</h2>
+                <p class="text-xl text-steel-blue max-w-2xl mx-auto">
+                    Discover our most popular industrial equipment with competitive bidding options
+                </p>
+            </div>
+            
+            <div class="splide scroll-reveal" id="featured-products">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="https://kimi-web-img.moonshot.cn/img/fractory.com/6dbe699c59eab3b08bd545c6f4e4ae6371fc8498.jpg" alt="CNC Machine Tool" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-display text-xl font-semibold text-deep-charcoal mb-2">Precision CNC Machine</h3>
+                                    <p class="text-steel-blue mb-4">High-precision 5-axis CNC machining center</p>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div>
+                                            <span class="text-sm text-steel-blue">Current Bid:</span>
+                                            <div class="font-mono text-lg font-bold text-industrial-orange">$125,000</div>
+                                        </div>
+                                        <div class="bid-indicator w-3 h-3 bg-success-green rounded-full"></div>
+                                    </div>
+                                    <button class="w-full bg-industrial-orange hover:bg-warning-amber text-white py-2 px-4 rounded-lg font-semibold transition-colors quick-bid-btn" data-product="cnc-machine">
+                                        Place Bid
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="https://kimi-web-img.moonshot.cn/img/www.therobotreport.com/ff463562f5e7163660ef6ac166ed36a195cda0de.jpg" alt="Industrial Robot" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-display text-xl font-semibold text-deep-charcoal mb-2">Industrial Robot Arm</h3>
+                                    <p class="text-steel-blue mb-4">6-axis robotic arm for automated assembly</p>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div>
+                                            <span class="text-sm text-steel-blue">Current Bid:</span>
+                                            <div class="font-mono text-lg font-bold text-industrial-orange">$89,500</div>
+                                        </div>
+                                        <div class="bid-indicator w-3 h-3 bg-warning-amber rounded-full"></div>
+                                    </div>
+                                    <button class="w-full bg-industrial-orange hover:bg-warning-amber text-white py-2 px-4 rounded-lg font-semibold transition-colors quick-bid-btn" data-product="robot-arm">
+                                        Place Bid
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="https://kimi-web-img.moonshot.cn/img/selmach.com/e45ea625927944b9e4c04fc7a6fd66bdf7b54099.jpg" alt="Metal Working Machine" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-display text-xl font-semibold text-deep-charcoal mb-2">Metal Working Center</h3>
+                                    <p class="text-steel-blue mb-4">Multi-function metal fabrication system</p>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div>
+                                            <span class="text-sm text-steel-blue">Current Bid:</span>
+                                            <div class="font-mono text-lg font-bold text-industrial-orange">$156,000</div>
+                                        </div>
+                                        <div class="bid-indicator w-3 h-3 bg-success-green rounded-full"></div>
+                                    </div>
+                                    <button class="w-full bg-industrial-orange hover:bg-warning-amber text-white py-2 px-4 rounded-lg font-semibold transition-colors quick-bid-btn" data-product="metal-center">
+                                        Place Bid
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="https://kimi-web-img.moonshot.cn/img/shemeshautomation.com/139a70b6a34f4b36af306e1c93a033af31f5d2a2.jpg" alt="Packaging Machine" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-display text-xl font-semibold text-deep-charcoal mb-2">Automated Packaging Line</h3>
+                                    <p class="text-steel-blue mb-4">High-speed packaging and sealing system</p>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div>
+                                            <span class="text-sm text-steel-blue">Current Bid:</span>
+                                            <div class="font-mono text-lg font-bold text-industrial-orange">$198,000</div>
+                                        </div>
+                                        <div class="bid-indicator w-3 h-3 bg-error-red rounded-full"></div>
+                                    </div>
+                                    <button class="w-full bg-industrial-orange hover:bg-warning-amber text-white py-2 px-4 rounded-lg font-semibold transition-colors quick-bid-btn" data-product="packaging-line">
+                                        Place Bid
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-20 bg-deep-charcoal text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold text-industrial-orange mb-2" data-count="2500">0</div>
+                    <div class="text-lg">Happy Clients</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold text-industrial-orange mb-2" data-count="850">0</div>
+                    <div class="text-lg">Projects Completed</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold text-industrial-orange mb-2" data-count="25">0</div>
+                    <div class="text-lg">Years Experience</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold text-industrial-orange mb-2" data-count="45">0</div>
+                    <div class="text-lg">Countries Served</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-steel-blue text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="font-display text-2xl font-bold mb-4">TeknoMak</h3>
+                <p class="text-lg opacity-90 mb-6">Industrial Equipment Solutions</p>
+                <div class="flex justify-center space-x-6 mb-8">
+                    <a href="mailto:info@teknomak.com" class="hover:text-industrial-orange transition-colors">
+                        info@teknomak.com
+                    </a>
+                    <span class="opacity-50">|</span>
+                    <a href="tel:+1234567890" class="hover:text-industrial-orange transition-colors">
+                        +1 (234) 567-8900
+                    </a>
+                </div>
+                <div class="border-t border-white/20 pt-6">
+                    <p class="opacity-75">&copy; 2024 TeknoMak Industrial Solutions. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bid Modal -->
+    <div id="bid-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 transform scale-95 opacity-0 transition-all duration-300">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display text-2xl font-bold text-deep-charcoal">Place Your Bid</h3>
+                <button id="close-modal" class="text-steel-blue hover:text-deep-charcoal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-content">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
